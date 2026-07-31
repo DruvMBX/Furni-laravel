@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use Illuminate\Http\Request;
+
+
+class OrderController extends Controller
+{
+
+
+    public function index()
+    {
+
+        $orders = Order::latest()->get();
+
+
+        return view('admin.orders.index', compact('orders'));
+
+    }
+
+
+
+
+
+    public function show($id)
+    {
+
+
+        $order = Order::with('items')->findOrFail($id);
+
+
+        return view('admin.orders.show', compact('order'));
+
+
+    }
+
+
+
+
+
+    public function updateStatus(Request $request, $id)
+    {
+
+
+        $order = Order::findOrFail($id);
+
+
+
+        $order->update([
+
+            'status' => $request->status
+
+        ]);
+
+
+
+        return back();
+
+
+    }
+
+    public function destroy($id)
+    {
+        $order = Order::findOrFail($id);
+
+        // delete order items first
+        $order->items()->delete();
+
+        // delete order
+        $order->delete();
+
+        return redirect()
+            ->route('admin.orders')
+            ->with('success','Order deleted successfully.');
+    }
+
+
+}
